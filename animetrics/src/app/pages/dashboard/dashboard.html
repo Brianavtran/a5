@@ -1,0 +1,118 @@
+<div class="dashboard">
+
+  <h1>AniMetrics</h1>
+
+  <p>Explore the data behind your favorite anime.</p>
+
+  <!-- Year and season filters -->
+  <div class="filters">
+
+    <label for="year">Year:</label>
+
+    <select id="year" [(ngModel)]="selectedYear">
+      <option *ngFor="let year of years" [ngValue]="year">
+        {{ year }}
+      </option>
+    </select>
+
+    <label for="season">Season:</label>
+
+    <select id="season" [(ngModel)]="selectedSeason">
+      <option *ngFor="let season of seasons" [value]="season">
+        {{ season }}
+      </option>
+    </select>
+
+    <button (click)="loadAnime()" [disabled]="loading">
+      Apply Filters
+    </button>
+
+  </div>
+
+  <!-- Loading and error messages -->
+  <p *ngIf="loading">Loading anime data...</p>
+
+  <p *ngIf="errorMessage">{{ errorMessage }}</p>
+
+  <div *ngIf="!loading && !errorMessage">
+
+    <!-- Summary statistics -->
+    <div class="statistics">
+
+      <div class="stat-card">
+        <h3>Anime in Sample</h3>
+        <h2>{{ totalAnime }}</h2>
+      </div>
+
+      <div class="stat-card">
+        <h3>Average Score</h3>
+        <h2>{{ averageScore | number:'1.1-1' }}/100</h2>
+      </div>
+
+      <div class="stat-card">
+        <h3>Average Episodes</h3>
+        <h2>{{ averageEpisodes | number:'1.1-1' }}</h2>
+      </div>
+
+    </div>
+
+    <p>
+      Statistics are based on up to 50 anime sorted by popularity.
+    </p>
+
+    <!-- Analytics charts -->
+    <h2>Seasonal Analytics</h2>
+
+    <div class="charts-grid">
+
+      <app-chart-card
+        title="Genre Distribution"
+        [config]="genreChart">
+      </app-chart-card>
+
+      <app-chart-card
+        title="Average Score by Genre"
+        [config]="scoreChart">
+      </app-chart-card>
+
+      <app-chart-card
+        class="full-width"
+        title="Popularity vs. Average Score"
+        [config]="popularityChart">
+      </app-chart-card>
+
+    </div>
+
+    <p class="analytics-note">
+      Anime may belong to multiple genres. Average genre scores
+      exclude anime without ratings.
+    </p>
+
+    <!-- Popular anime cards -->
+    <h2>Popular Anime</h2>
+
+    <div class="anime-grid">
+
+      <div class="anime-card" *ngFor="let anime of animeList">
+
+        <img
+          [src]="anime.coverImage.large"
+          [alt]="anime.title.english || anime.title.romaji"
+          loading="lazy"
+        >
+
+        <h3>{{ anime.title.english || anime.title.romaji }}</h3>
+
+        <p>Score: {{ anime.averageScore ?? 'N/A' }}</p>
+
+        <p>Episodes: {{ anime.episodes ?? 'N/A' }}</p>
+
+        <p>Popularity: {{ anime.popularity | number }}</p>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>

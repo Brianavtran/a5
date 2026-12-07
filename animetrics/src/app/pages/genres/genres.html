@@ -1,0 +1,212 @@
+<div class="genre-page">
+
+  <h1>Genre Analytics</h1>
+
+  <p class="subtitle">
+    Compare anime genres and explore their performance.
+  </p>
+
+  <!-- Year and season filters -->
+
+  <div class="filters">
+
+    <label for="genre-year">Year:</label>
+
+    <select id="genre-year" [(ngModel)]="selectedYear">
+      <option *ngFor="let year of years" [ngValue]="year">
+        {{ year }}
+      </option>
+    </select>
+
+    <label for="genre-season">Season:</label>
+
+    <select id="genre-season" [(ngModel)]="selectedSeason">
+      <option *ngFor="let season of seasons" [value]="season">
+        {{ season }}
+      </option>
+    </select>
+
+    <button (click)="loadAnime()" [disabled]="loading">
+      Apply Filters
+    </button>
+
+  </div>
+
+  <p *ngIf="loading" role="status">
+    Loading anime data...
+  </p>
+
+  <p *ngIf="errorMessage" role="alert">
+    {{ errorMessage }}
+  </p>
+
+  <div *ngIf="!loading && !errorMessage && genreA && genreB">
+
+    <!-- Genre selection -->
+
+    <div class="comparison-filters">
+
+      <div class="genre-selector">
+
+        <label for="genre-a" class="purple">
+          Genre A
+        </label>
+
+        <select
+          id="genre-a"
+          [(ngModel)]="selectedGenreA"
+          (ngModelChange)="compareGenres()">
+
+          <option
+            *ngFor="let genre of genreOptions"
+            [value]="genre">
+
+            {{ genre }}
+
+          </option>
+
+        </select>
+
+      </div>
+
+      <div class="versus">VS</div>
+
+      <div class="genre-selector">
+
+        <label for="genre-b" class="pink">
+          Genre B
+        </label>
+
+        <select
+          id="genre-b"
+          [(ngModel)]="selectedGenreB"
+          (ngModelChange)="compareGenres()">
+
+          <option
+            *ngFor="let genre of genreOptions"
+            [value]="genre">
+
+            {{ genre }}
+
+          </option>
+
+        </select>
+
+      </div>
+
+    </div>
+
+    <!-- Genre statistics -->
+
+    <div class="comparison-grid">
+
+      <div class="genre-card genre-a">
+
+        <h2>{{ genreA.name }}</h2>
+
+        <div class="metric">
+          <span>Anime Count</span>
+          <strong>{{ genreA.count }}</strong>
+        </div>
+
+        <div class="metric">
+          <span>Average Score</span>
+          <strong>
+            {{ (genreA.averageScore | number:'1.1-1') ?? 'N/A' }}
+          </strong>
+        </div>
+
+        <div class="metric">
+          <span>Rated Anime</span>
+          <strong>{{ genreA.ratedCount }}</strong>
+        </div>
+
+        <div class="metric">
+          <span>Average Popularity</span>
+          <strong>
+            {{ (genreA.averagePopularity | number:'1.0-0') ?? 'N/A' }}
+          </strong>
+        </div>
+
+        <div class="metric">
+          <span>Average Episodes</span>
+          <strong>
+            {{ (genreA.averageEpisodes | number:'1.1-1') ?? 'N/A' }}
+          </strong>
+        </div>
+
+      </div>
+
+      <div class="genre-card genre-b">
+
+        <h2>{{ genreB.name }}</h2>
+
+        <div class="metric">
+          <span>Anime Count</span>
+          <strong>{{ genreB.count }}</strong>
+        </div>
+
+        <div class="metric">
+          <span>Average Score</span>
+          <strong>
+            {{ (genreB.averageScore | number:'1.1-1') ?? 'N/A' }}
+          </strong>
+        </div>
+
+        <div class="metric">
+          <span>Rated Anime</span>
+          <strong>{{ genreB.ratedCount }}</strong>
+        </div>
+
+        <div class="metric">
+          <span>Average Popularity</span>
+          <strong>
+            {{ (genreB.averagePopularity | number:'1.0-0') ?? 'N/A' }}
+          </strong>
+        </div>
+
+        <div class="metric">
+          <span>Average Episodes</span>
+          <strong>
+            {{ (genreB.averageEpisodes | number:'1.1-1') ?? 'N/A' }}
+          </strong>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Comparison charts -->
+
+    <h2>Performance Comparison</h2>
+
+    <div class="charts-grid">
+
+      <app-chart-card
+        title="Average Score Comparison"
+        [config]="scoreChart">
+      </app-chart-card>
+
+      <app-chart-card
+        title="Average Popularity Comparison"
+        [config]="popularityChart">
+      </app-chart-card>
+
+      <app-chart-card
+        class="full-width"
+        title="Anime Count Comparison"
+        [config]="countChart">
+      </app-chart-card>
+
+    </div>
+
+    <p class="analytics-note">
+      Statistics are calculated from up to 50 of the
+      most popular anime in the selected season.
+      Anime may belong to multiple genres.
+      Missing values are excluded from averages.
+    </p>
+
+  </div>
+
+</div>
