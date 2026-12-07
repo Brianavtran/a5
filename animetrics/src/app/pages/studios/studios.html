@@ -1,1 +1,211 @@
-<p>studios works!</p>
+<div class="studio-page">
+
+  <h1>Studio Analytics</h1>
+
+  <p class="subtitle">
+    Explore and compare animation studio performance.
+  </p>
+
+  <!-- Studio search -->
+
+  <div class="studio-filters">
+
+    <div class="studio-selector">
+
+      <label for="studio-a" class="purple">
+        Studio A
+      </label>
+
+      <input
+        id="studio-a"
+        type="text"
+        list="studio-options"
+        [(ngModel)]="selectedStudioA"
+        placeholder="Search a studio">
+
+    </div>
+
+    <div class="versus">VS</div>
+
+    <div class="studio-selector">
+
+      <label for="studio-b" class="pink">
+        Studio B
+      </label>
+
+      <input
+        id="studio-b"
+        type="text"
+        list="studio-options"
+        [(ngModel)]="selectedStudioB"
+        placeholder="Search a studio">
+
+    </div>
+
+    <datalist id="studio-options">
+      <option
+        *ngFor="let studio of studioOptions"
+        [value]="studio">
+      </option>
+    </datalist>
+
+    <button
+      (click)="loadStudios()"
+      [disabled]="loading">
+
+      Compare Studios
+
+    </button>
+
+  </div>
+
+  <!-- Loading and error messages -->
+
+  <p *ngIf="loading" role="status">
+    Loading studio information...
+  </p>
+
+  <p *ngIf="errorMessage" role="alert">
+    {{ errorMessage }}
+  </p>
+
+  <div *ngIf="!loading && !errorMessage && studioA && studioB">
+
+    <!-- Studio comparison statistics -->
+
+    <div class="comparison-grid">
+
+      <div
+        class="studio-card"
+        *ngFor="let studio of [studioA, studioB]; let i = index"
+        [class.studio-a]="i === 0"
+        [class.studio-b]="i === 1">
+
+        <h2>{{ studio.name }}</h2>
+
+        <div class="metric">
+          <span>Anime Analyzed</span>
+          <strong>{{ studio.count }}</strong>
+        </div>
+
+        <div class="metric">
+          <span>Average Score</span>
+          <strong>
+            {{ (studio.averageScore | number:'1.1-1') ?? 'N/A' }}
+          </strong>
+        </div>
+
+        <div class="metric">
+          <span>Rated Anime</span>
+          <strong>{{ studio.ratedCount }}</strong>
+        </div>
+
+        <div class="metric">
+          <span>Average Popularity</span>
+          <strong>
+            {{ (studio.averagePopularity | number:'1.0-0') ?? 'N/A' }}
+          </strong>
+        </div>
+
+        <div class="metric">
+          <span>Average Episodes</span>
+          <strong>
+            {{ (studio.averageEpisodes | number:'1.1-1') ?? 'N/A' }}
+          </strong>
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Studio analytics charts -->
+
+    <h2>Performance Comparison</h2>
+
+    <div class="charts-grid">
+
+      <app-chart-card
+        title="Average Score Comparison"
+        [config]="scoreChart">
+      </app-chart-card>
+
+      <app-chart-card
+        title="Average Popularity Comparison"
+        [config]="popularityChart">
+      </app-chart-card>
+
+      <app-chart-card
+        class="full-width"
+        title="Genre Specialization"
+        [config]="genreChart">
+      </app-chart-card>
+
+      <app-chart-card
+        class="full-width"
+        title="Sampled Anime Releases by Year"
+        [config]="productionChart">
+      </app-chart-card>
+
+    </div>
+
+    <p class="analytics-note">
+      Statistics are based on up to 50 of each studio's
+      most popular main productions, excluding adult titles.
+      Missing values are excluded from averages.
+      Anime may belong to multiple genres.
+      Release counts represent the selected sample,
+      not the studio's complete production history.
+    </p>
+
+    <!-- Popular studio productions -->
+
+    <h2>Popular Productions</h2>
+
+    <section
+      class="production-section"
+      *ngFor="let studio of [studioA, studioB]; let i = index">
+
+      <h3
+        [class.purple]="i === 0"
+        [class.pink]="i === 1">
+
+        {{ studio.name }}
+
+      </h3>
+
+      <p *ngIf="studio.anime.length === 0">
+        No anime found for this studio.
+      </p>
+
+      <div class="anime-grid">
+
+        <div
+          class="anime-card"
+          *ngFor="let anime of studio.anime.slice(0, 6)">
+
+          <img
+            [src]="anime.coverImage.large"
+            [alt]="anime.title.english || anime.title.romaji"
+            loading="lazy">
+
+          <h3>
+            {{ anime.title.english || anime.title.romaji }}
+          </h3>
+
+          <p>Score: {{ anime.averageScore ?? 'N/A' }}</p>
+
+          <p>Year: {{ anime.seasonYear ?? 'N/A' }}</p>
+
+          <p>
+            Popularity: {{ anime.popularity | number }}
+          </p>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </div>
+
+</div>
